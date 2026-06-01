@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBMG</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#f0f2f5;--surface:#fff;--card:#fff;--card2:#f8f9fb;
+  --border:#e4e7ec;--border2:#d0d5dd;
+  --accent:#2563EB;--accent-l:#ede9fe;--accent-t:#333;
+  --text:#111827;--text2:#374151;--muted:#6b7280;--muted2:#9ca3af;
+  --success:#16a34a;--success-l:#dcfce7;
+  --danger:#dc2626;--danger-l:#fee2e2;
+  --warn:#d97706;--warn-l:#fef3c7;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+#topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:54px;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:var(--sh);z-index:10}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-name{font-size:16px;font-weight:700;letter-spacing:-.3px}.logo-name span{color:var(--accent)}
+.spacer{flex:1}
+.plbl{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.6px}
+#mes-sel{background:var(--card2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:7px 12px;border-radius:8px;cursor:pointer;outline:none;transition:border-color .15s;width:150px}
+#mes-sel:focus{border-color:var(--accent)}
+#layout{display:flex;flex:1;overflow:hidden}
+#sidebar{width:72px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:2px;flex-shrink:0}
+.nb{width:54px;padding:10px 6px 8px;border-radius:10px;background:transparent;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .15s;color:var(--muted2)}
+.nb:hover{background:var(--bg);color:var(--muted)}.nb.active{background:var(--accent-l);color:var(--accent)}
+.nb svg{width:20px;height:20px}.nb span{font-size:9px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+#content{flex:1;overflow-y:auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh)}
+.crow{display:flex;gap:14px}.sec{margin-bottom:14px}
+.stitle{font-size:11px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;font-weight:600;margin-bottom:14px}
+.kgrid{display:flex;gap:14px;margin-bottom:14px}.kpi{flex:1}
+.kicon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.klbl{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.kval{font-family:'DM Mono',monospace;font-size:21px;font-weight:700;letter-spacing:-.5px}
+.ksub{font-size:11px;color:var(--muted);margin-top:4px}
+.cs{color:var(--success)}.cd{color:var(--danger)}.ca{color:var(--accent)}.cw{color:var(--warn)}.cm{color:var(--muted)}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.bar-lbl{font-size:11px;color:var(--muted);width:92px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:18px;background:var(--card2);border-radius:5px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s;display:flex;align-items:center;padding-left:7px}
+.bar-fill span{font-size:10px;color:#fff;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.3);white-space:nowrap}
+.mchart{display:flex;align-items:flex-end;gap:12px;height:100px}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mbars{display:flex;align-items:flex-end;gap:3px;height:82px}
+.mbar{width:12px;border-radius:3px 3px 0 0;transition:height .4s}
+.mlbl{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:500}
+.cleg{display:flex;gap:16px;margin-bottom:12px}
+.litem{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ptrack{background:var(--card2);border-radius:6px;height:10px;overflow:hidden;margin:8px 0;border:1px solid var(--border)}
+.pfill{height:100%;border-radius:5px;transition:width .6s}
+.irow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:6px;transition:border-color .12s}
+.irow:hover{border-color:var(--border2);box-shadow:var(--sh)}
+.iicon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.iinfo{flex:1;min-width:0}
+.idesc{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imeta{font-size:11px;color:var(--muted2);margin-top:2px}
+.ival{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;white-space:nowrap}
+.ibtn{background:none;border:none;cursor:pointer;color:var(--muted2);padding:5px;border-radius:6px;display:flex;align-items:center;transition:all .15s}
+.ibtn:hover{color:var(--danger);background:var(--danger-l)}.ibtn.e:hover{color:var(--accent);background:var(--accent-l)}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.ba{color:var(--danger);background:var(--danger-l)}.bf{color:var(--warn);background:var(--warn-l)}.bp{color:var(--success);background:var(--success-l)}
+.frow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:5px}.fg.f1{flex:1;min-width:120px}
+.flbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.fi,.fs{background:var(--card2);border:1px solid var(--border);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;padding:9px 12px;border-radius:8px;outline:none;transition:border-color .15s,box-shadow .15s}
+.fi:focus,.fs:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-t)}
+.fs option{background:#fff}
+.btn{background:var(--accent);color:#fff;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:opacity .15s;text-decoration:none}
+.btn:hover{opacity:.9}.btn.sm{padding:7px 13px;font-size:12px}
+.btn.ghost{background:#fff;border:1px solid var(--border);color:var(--text2)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-l);opacity:1}
+.rg{display:flex;gap:6px}.ro{cursor:pointer}.ro input{display:none}
+.ro span{display:block;padding:8px 16px;background:var(--card2);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);transition:all .15s}
+.ro input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.err{font-size:11px;color:var(--danger);margin-top:6px;min-height:16px;font-weight:500}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;box-shadow:var(--sh)}
+.tile:hover{box-shadow:var(--sh2)}
+.thdr{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;transition:background .12s}
+.thdr:hover{background:var(--card2)}.tinfo{flex:1;min-width:0}.trgt{display:flex;align-items:center;gap:6px}
+.tbody{display:none;padding:0 16px 16px;border-top:1px solid var(--border);background:var(--card2)}
+.tile.open .tbody{display:block}
+.tchev{color:var(--muted2);transition:transform .2s;flex-shrink:0}.tile.open .tchev{transform:rotate(180deg)}
+.sitem{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 10px;margin-bottom:5px}
+.tabs{display:flex;gap:2px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;transition:all .15s}
+.tab.active{background:#fff;color:var(--accent);font-weight:600;box-shadow:var(--sh)}
+.vdiv{width:1px;background:var(--border);align-self:stretch;margin:0 4px}
+.hdiv{height:1px;background:var(--border);margin:12px 0}
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{background:var(--card2);color:var(--muted);font-size:11px;letter-spacing:.5px;text-transform:uppercase;padding:10px 12px;text-align:left;font-weight:600;border-bottom:1px solid var(--border)}
+.dt td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+.dt tr:last-child td{border-bottom:none}.dt tr:hover td{background:var(--card2)}
+.mono{font-family:'DM Mono',monospace}
+.cgrid{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.cdot{width:24px;height:24px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .1s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.cdot:hover{transform:scale(1.15)}.cdot.sel{border-color:var(--text);transform:scale(1.1)}
+/* Status select inline sem borda */
+.status-sel{background:transparent;border:none;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;outline:none;padding:2px 4px;border-radius:6px}
+.status-sel.sa{color:var(--danger)}.status-sel.sf{color:var(--warn)}.status-sel.sp{color:var(--success)}
+.swal2-popup{font-family:'Inter',sans-serif!important;border-radius:14px!important;padding:28px!important}
+.swal2-title{font-size:17px!important;font-weight:700!important;color:var(--text)!important}
+.swal2-html-container{font-size:14px!important;color:var(--muted)!important}
+.swal2-confirm{background:var(--accent)!important;border-radius:8px!important;font-weight:600!important;padding:9px 22px!important}
+.swal2-cancel{background:#fff!important;border:1px solid var(--border)!important;color:var(--text2)!important;border-radius:8px!important;font-weight:500!important;padding:9px 22px!important}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <span class="logo-name">bb<span>mg</span></span>
+  </div>
+  <div class="spacer"></div>
+  <span class="plbl">Período</span>
+  <input type="month" id="mes-sel" onchange="setMes(this.value)">
+</div>
+<div id="layout">
+  <nav id="sidebar">
+    <button class="nb active" onclick="nav('inicio')" id="nav-inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="nb" onclick="nav('lanc')" id="nav-lanc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Lançar</span>
+    </button>
+    <button class="nb" onclick="nav('rel')" id="nav-rel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Relatório</span>
+    </button>
+    <button class="nb" onclick="nav('config')" id="nav-config">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Config</span>
+    </button>
+  </nav>
+  <div id="content"></div>
+</div>
+<script>
+let PAGE='inicio', MES='', LTAB='direto', RTAB='direto'
+const CORES=['#6366f1','#f59e0b','#10b981','#ef4444','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#84cc16','#06b6d4','#a855f7','#e11d48','#0ea5e9','#d946ef']
+const fmtBRL=v=>'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
+const esc=s=>String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;')
+const IC={
+  del:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+  edit:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  chev:`<svg class="tchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`,
+  plus:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+}
+
+async function api(url,opts={}){
+  const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts,body:opts.body?JSON.stringify(opts.body):undefined})
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.err||'Erro')}
+  return r.json().catch(()=>({}))
+}
+const Toast=Swal.mixin({toast:true,position:'bottom-end',showConfirmButton:false,timer:2800,timerProgressBar:true})
+const toast=(msg,type='success')=>Toast.fire({icon:type,title:msg})
+const confirm=(msg,title='Confirmar exclusão')=>Swal.fire({title,html:msg,icon:'warning',showCancelButton:true,confirmButtonText:'Sim, remover',cancelButtonText:'Cancelar',confirmButtonColor:'#dc2626',reverseButtons:true}).then(r=>r.isConfirmed)
+
+function nav(p){PAGE=p;document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));document.getElementById('nav-'+p).classList.add('active');render()}
+function setMes(m){MES=m;render()}
+function render(){({inicio:rInicio,lanc:rLanc,rel:rRel,config:rConfig})[PAGE]()}
+function toggleTile(id){document.getElementById(id).classList.toggle('open')}
+
+function corSel(sel,id){
+  return`<div class="cgrid" id="${id}" data-selected="${sel}">`+CORES.map(c=>`<div class="cdot${c===sel?' sel':''}" style="background:${c}" data-cor="${c}" onclick="pickC('${id}','${c}')"></div>`).join('')+'</div>'
+}
+function pickC(gid,cor){document.querySelectorAll(`#${gid} .cdot`).forEach(d=>d.classList.toggle('sel',d.dataset.cor===cor));document.getElementById(gid).dataset.selected=cor}
+function getC(gid){return document.getElementById(gid)?.dataset.selected||CORES[0]}
+
+// Status helpers
+function stClass(s){return s==='paga'?'sp':s==='fechada'?'sf':'sa'}
+function stLabel(s){return s==='paga'?'Paga':s==='fechada'?'Fechada':'Aberta'}
+
+// Atualiza status SEM reload — só atualiza o select e o badge visualmente
+async function updStatus(fid, newStatus, el) {
+  try {
+    await api(`/api/faturas/${fid}`,{method:'PATCH',body:{status:newStatus}})
+    // Atualizar classe do select
+    el.className = `status-sel s${newStatus[0]}`
+    // Atualizar badge ao lado se existir
+    const badge = el.closest('.trgt')?.querySelector('.badge')
+    if(badge){
+      badge.className = `badge b${newStatus[0]}`
+      badge.textContent = stLabel(newStatus)
+    }
+    toast('Status atualizado!')
+  } catch(e) { toast(e.message,'error') }
+}
+
+async function init(){
+  MES=new Date().toISOString().slice(0,7)
+  document.getElementById('mes-sel').value=MES
+  render()
+}
+
+// ── INÍCIO ────────────────────────────────────────────────────────────────────
+async function rInicio(){
+  const [d,prev]=await Promise.all([api(`/api/dashboard?mes=${MES}`),api(`/api/previsao?mes=${MES}`)])
+  const renda=d.renda||0, pct=renda>0?Math.min(d.despesas/renda*100,100):0
+  const pctC=pct<70?'var(--success)':pct<90?'var(--warn)':'var(--danger)'
+  const maxM=d.resumo.length?Math.max(...d.resumo.map(r=>Math.max(r.rec,r.desp)),1):1
+  const totD=d.cat_desp.reduce((a,c)=>a+c.val,0)||1
+  const fatTot=d.faturas.reduce((a,f)=>a+f.total,0)
+
+  document.getElementById('content').innerHTML=`
+  <div class="crow sec">
+    <div class="card" style="flex:1">
+      <div class="stitle">Renda mensal</div>
+      <div class="frow">
+        <div class="fg f1"><input class="fi" id="renda-in" type="number" step="0.01" placeholder="Ex: 5000,00"
+          value="${renda>0?renda.toFixed(2):''}" style="font-family:'DM Mono',monospace;font-size:16px"></div>
+        <button class="btn sm" onclick="saveRenda()">${IC.plus} Salvar</button>
+      </div>
+    </div>
+    <div class="card" style="flex:1.6">
+      <div class="stitle">Orçamento</div>
+      ${renda>0?`
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--muted)">Comprometimento</span>
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:${pctC}">${pct.toFixed(1)}%</span>
+        </div>
+        <div class="ptrack"><div class="pfill" style="width:${pct}%;background:${pctC}"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <span style="font-size:11px;color:var(--muted)">Gastos: <b class="cd">${fmtBRL(d.despesas)}</b></span>
+          <span style="font-size:11px;color:var(--muted)">Livre: <b class="cs">${fmtBRL(Math.max(0,renda-d.despesas))}</b></span>
+        </div>`:
+        `<p style="font-size:12px;color:var(--muted)">Defina sua renda para ver o orçamento.</p>`}
+    </div>
+  </div>
+
+  <div class="kgrid sec">
+    ${[['Receitas',d.receitas,'var(--success)','var(--success-l)','↑',''],
+       ['Gastos diretos',d.desp_dir,'var(--danger)','var(--danger-l)','↓',renda>0?`<div class="ksub">${(d.desp_dir/renda*100).toFixed(0)}% da renda</div>`:''],
+       ['Faturas / boletos',fatTot,'var(--warn)','var(--warn-l)','▣',`<div class="ksub">${d.faturas.length} conta${d.faturas.length!==1?'s':''}</div>`],
+       ['Saldo',d.saldo,d.saldo>=0?'var(--accent)':'var(--danger)',d.saldo>=0?'var(--accent-l)':'var(--danger-l)','=',''],
+    ].map(([l,v,c,bg,ic,sub])=>`
+      <div class="card kpi">
+        <div class="klbl"><div class="kicon" style="background:${bg}"><span style="color:${c};font-size:14px;font-weight:700">${ic}</span></div>${l}</div>
+        <div class="kval" style="color:${c}">${fmtBRL(v)}</div>${sub}
+      </div>`).join('')}
+  </div>
+
+  <div class="crow sec">
+    <div class="card" style="flex:1;overflow-y:auto;max-height:480px">
+      <div class="stitle">Gastos por categoria — consolidado</div>
+      ${d.cat_desp.length?d.cat_desp.map(c=>{
+        const p=(c.val/totD*100).toFixed(0)
+        return`<div style="margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+            <div class="dot" style="background:${c.cor}"></div>
+            <span style="font-size:12px;font-weight:600;flex:1">${c.cat}</span>
+            <span style="font-size:11px;color:var(--muted)">${p}%</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtBRL(c.val)}</span>
+          </div>
+          <div class="ptrack" style="margin:0"><div class="pfill" style="width:${p}%;background:${c.cor}"></div></div>
+        </div>`}).join(''):'<p style="color:var(--muted);font-size:12px">Sem despesas lançadas.</p>'}
+      ${d.faturas.length?`
+        <div class="hdiv"></div>
+        <div class="stitle" style="margin-top:4px">Faturas do mês de referência</div>
+        ${d.faturas.map(f=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;background:var(--card2);border-radius:8px;border:1px solid var(--border)">
+            <div class="dot" style="background:${f.cor};width:10px;height:10px"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:600">${f.nome}</div>
+              <div style="font-size:10px;color:var(--muted)">${f.data_vencimento?'Vence '+f.data_vencimento:'Sem vencimento'} · ${f.transacoes.length} lançamento${f.transacoes.length!==1?'s':''}</div>
+            </div>
+            <span class="badge b${f.status[0]}">${stLabel(f.status)}</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtBRL(f.total)}</span>
+          </div>`).join('')}
+        <div style="display:flex;justify-content:flex-end;gap:6px;padding-top:4px;align-items:center">
+          <span style="font-size:12px;font-weight:600;color:var(--muted)">Total faturas:</span>
+          <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--warn)">${fmtBRL(fatTot)}</span>
+        </div>`:''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;width:290px">
+      <div class="card">
+        <div class="stitle">Evolução mensal</div>
+        <div class="cleg">
+          <div class="litem"><div class="dot" style="background:var(--success)"></div>Receitas</div>
+          <div class="litem"><div class="dot" style="background:var(--danger)"></div>Despesas</div>
+        </div>
+        <div class="mchart">
+          ${d.resumo.map(r=>{
+            const hr=Math.max(4,Math.round(82*r.rec/maxM)),hd=Math.max(4,Math.round(82*r.desp/maxM))
+            return`<div class="mcol"><div class="mbars">
+              <div class="mbar" style="height:${hr}px;background:var(--success)" title="${fmtBRL(r.rec)}"></div>
+              <div class="mbar" style="height:${hd}px;background:var(--danger)" title="${fmtBRL(r.desp)}"></div>
+            </div><div class="mlbl">${r.mes.slice(5)}</div></div>`}).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="stitle">Últimos lançamentos</div>
+        ${d.ultimas.map(r=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+            <div class="dot" style="background:${r.cor}"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.desc}</div>
+              <div style="font-size:10px;color:var(--muted2)">${r.cat}${r.origem!=='direto'?' · '+r.origem:''}</div>
+            </div>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:${r.tipo==='despesa'?'var(--danger)':'var(--success)'}">${r.tipo==='despesa'?'&#8722;':'+'}${fmtBRL(r.val)}</span>
+          </div>`).join('')||'<p style="color:var(--muted);font-size:12px">Sem movimentações.</p>'}
+      </div>
+    </div>
+  </div>
+
+  ${prev.length?prevCardHtml(prev):''}
+  `
+}
+
+async function saveRenda(){
+  const val=parseFloat(document.getElementById('renda-in').value.replace(',','.')) || 0
+  await api('/api/renda',{method:'POST',body:{valor:val}});toast('Renda atualizada!');rInicio()
+}
+
+function prevCardHtml(prev){
+  const cards=prev.map(m=>{
+    const saldo=m.saldo_previsto
+    const saldoC=saldo>=0?'var(--success)':'var(--danger)'
+    const saldoBg=saldo>=0?'var(--success-l)':'var(--danger-l)'
+    const saldoStr=(saldo>=0?'+':'')+fmtBRL(saldo)
+    let rows=''
+    if(m.receitas>0) rows+=`<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Receitas</span><span class="mono cs">+${fmtBRL(m.receitas)}</span></div>`
+    if(m.desp_dir>0) rows+=`<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Gastos diretos</span><span class="mono cd">&#8722;${fmtBRL(m.desp_dir)}</span></div>`
+    if(m.desp_fat>0) rows+=`<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Faturas</span><span class="mono cw">&#8722;${fmtBRL(m.desp_fat)}</span></div>`
+    const fatRows=m.faturas.filter(f=>f.total>0).map(f=>`
+      <div style="display:flex;align-items:center;gap:6px">
+        <div style="width:6px;height:6px;border-radius:50%;background:${f.cor};flex-shrink:0"></div>
+        <span style="flex:1;color:var(--muted2);font-size:11px">${f.nome}</span>
+        ${f.data_vencimento?`<span style="font-size:10px;color:var(--muted2)">${f.data_vencimento}</span>`:''}
+        <span class="badge b${f.status[0]}" style="font-size:9px;padding:1px 6px">${stLabel(f.status)}</span>
+        <span class="mono" style="font-size:11px">${fmtBRL(f.total)}</span>
+      </div>`).join('')
+    return`<div style="flex:1;min-width:220px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--accent)">${m.mes}</span>
+        <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:${saldoBg};color:${saldoC}">${saldoStr}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        ${rows}
+        ${fatRows?'<div style="height:1px;background:var(--border);margin:4px 0"></div>'+fatRows:''}
+      </div>
+    </div>`
+  }).join('')
+  return`<div class="card sec">
+    <div class="stitle">Próximos meses — já lançado</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">${cards}</div>
+  </div>`
+}
+
+// ── LANÇAMENTOS ───────────────────────────────────────────────────────────────
+async function rLanc(){
+  const d=await api(`/api/lancamentos?mes=${MES}`)
+  const totD=d.transacoes.filter(r=>r.tipo==='despesa').reduce((a,r)=>a+r.val,0)
+  const totR=d.transacoes.filter(r=>r.tipo==='receita').reduce((a,r)=>a+r.val,0)
+  const totF=d.faturas.reduce((a,f)=>a+f.total,0)
+  document.getElementById('content').innerHTML=`
+  <div class="tabs">
+    <button class="tab${LTAB==='direto'?' active':''}" onclick="switchLTab('direto')">Gastos diretos e receitas</button>
+    <button class="tab${LTAB==='fatura'?' active':''}" onclick="switchLTab('fatura')">Faturas e boletos</button>
+  </div>
+  <div id="lb"></div>`
+  renderLTab(d,totD,totR,totF)
+}
+
+function switchLTab(t){
+  LTAB=t
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='direto')||(i===1&&t==='fatura')))
+  api(`/api/lancamentos?mes=${MES}`).then(d=>renderLTab(d,
+    d.transacoes.filter(r=>r.tipo==='despesa').reduce((a,r)=>a+r.val,0),
+    d.transacoes.filter(r=>r.tipo==='receita').reduce((a,r)=>a+r.val,0),
+    d.faturas.reduce((a,f)=>a+f.total,0)))
+}
+
+function renderLTab(d,totD,totR,totF){
+  const b=document.getElementById('lb'); if(!b)return
+  const defaultData=MES===new Date().toISOString().slice(0,7)?new Date().toISOString().slice(0,10):MES+'-01'
+
+  if(LTAB==='direto'){
+    // Montar opções de faturas para vincular
+    const fatOpts=d.faturas.map(f=>`<option value="${f.id}">[${f.mes_referencia}] ${f.nome}</option>`).join('')
+    b.innerHTML=`
+    <div class="card sec">
+      <div class="stitle">Novo lançamento</div>
+      <div class="frow" style="margin-bottom:10px">
+        <div class="fg f1"><label class="flbl">Descrição</label><input class="fi" id="tx-d" placeholder="Ex: iFood, Supermercado..."></div>
+        <div class="fg"><label class="flbl">Valor (R$)</label><input class="fi" id="tx-v" type="number" step="0.01" placeholder="0,00" style="width:130px"></div>
+        <div class="fg"><label class="flbl">Categoria</label>
+          <select class="fs" id="tx-c" style="width:155px">${d.categorias.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="frow" style="align-items:center;gap:10px">
+        <div class="rg">
+          <label class="ro"><input type="radio" name="tt" value="despesa" checked><span>Despesa</span></label>
+          <label class="ro"><input type="radio" name="tt" value="receita"><span>Receita</span></label>
+        </div>
+        <div class="fg"><label class="flbl">Data</label><input class="fi" id="tx-dt" type="date" value="${defaultData}" style="width:145px"></div>
+        <div class="fg" style="flex:1"><label class="flbl">Vincular à fatura (opcional)</label>
+          <select class="fs" id="tx-fat">
+            <option value="">— Lançamento direto —</option>
+            ${fatOpts}
+          </select></div>
+        <button class="btn" onclick="addTx()">${IC.plus} Adicionar</button>
+      </div>
+      <div class="err" id="tx-e"></div>
+    </div>
+    <div class="card sec">
+      <div style="display:flex;align-items:center;margin-bottom:14px">
+        <span class="stitle" style="margin-bottom:0;flex:1">${d.transacoes.length} lançamentos diretos</span>
+        <span style="font-size:12px;color:var(--success);font-family:'DM Mono',monospace;font-weight:600;margin-right:12px">+${fmtBRL(totR)}</span>
+        <span style="font-size:12px;color:var(--danger);font-family:'DM Mono',monospace;font-weight:600">&#8722;${fmtBRL(totD)}</span>
+      </div>
+      ${d.transacoes.map(r=>`
+        <div class="irow">
+          <div class="iicon" style="background:${r.cor}22"><div class="dot" style="background:${r.cor}"></div></div>
+          <div class="iinfo"><div class="idesc">${r.desc}</div><div class="imeta">${r.cat} · ${r.dt}</div></div>
+          <div class="ival ${r.tipo==='despesa'?'cd':'cs'}">${r.tipo==='despesa'?'&#8722;':'+'}${fmtBRL(r.val)}</div>
+          <button class="ibtn" onclick="delTx(${r.id})" title="Remover">${IC.del}</button>
+        </div>`).join('')||'<p style="color:var(--muted);font-size:12px">Nenhum lançamento direto neste mês.</p>'}
+    </div>`
+  } else {
+    b.innerHTML=`
+    <div class="card sec">
+      <div style="display:flex;align-items:center;margin-bottom:4px">
+        <span class="stitle" style="margin-bottom:0;flex:1">Mês de referência: ${MES}</span>
+        <span style="font-size:12px;color:var(--muted)">Total: </span>
+        <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--warn);margin-left:6px">${fmtBRL(totF)}</span>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:16px">
+        Cada fatura representa um cartão/boleto com <b>competência neste mês</b>. A data de vencimento é quando ela será paga.
+      </p>
+      ${d.faturas.map(f=>fatTile(f,d.categorias,defaultData)).join('')}
+      ${d.sem_fatura.length?`
+        <div class="hdiv"></div>
+        <div class="stitle" style="margin-top:4px">Contas sem fatura neste mês</div>
+        ${d.sem_fatura.map(c=>`
+          <div class="irow">
+            <div class="iicon" style="background:${c.cor}22"><div class="dot" style="background:${c.cor}"></div></div>
+            <div class="iinfo"><div class="idesc">${c.nome}</div><div class="imeta">Vencimento padrão: dia ${c.vencimento}</div></div>
+            <button class="btn sm ghost" onclick="criarFat(${c.id},'${esc(c.nome)}')">${IC.plus} Abrir fatura</button>
+          </div>`).join('')}`:''}
+    </div>`
+  }
+}
+
+function fatTile(f,cats,defaultData){
+  const stC=stClass(f.status)
+  return`<div class="tile" id="tf${f.id}">
+    <div class="thdr" onclick="toggleTile('tf${f.id}')">
+      <div class="iicon" style="background:${f.cor}22"><div class="dot" style="background:${f.cor};width:10px;height:10px"></div></div>
+      <div class="tinfo">
+        <div style="font-size:13px;font-weight:600">${f.nome}</div>
+        <div style="font-size:11px;color:var(--muted)">
+          Ref.: ${f.mes_referencia}
+          ${f.data_vencimento?` · Vence ${f.data_vencimento}`:'· Sem vencimento definido'}
+          · ${f.transacoes.length} lançamento${f.transacoes.length!==1?'s':''}
+        </div>
+      </div>
+      <div class="trgt">
+        <!-- Status atualiza em tempo real, sem reload -->
+        <select class="status-sel ${stC}" onchange="updStatus(${f.id},this.value,this)" onclick="event.stopPropagation()">
+          <option value="aberta"  ${f.status==='aberta' ?'selected':''}>Aberta</option>
+          <option value="fechada" ${f.status==='fechada'?'selected':''}>Fechada</option>
+          <option value="paga"    ${f.status==='paga'   ?'selected':''}>Paga</option>
+        </select>
+        <span class="badge b${f.status[0]}">${stLabel(f.status)}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;min-width:88px;text-align:right">${fmtBRL(f.total)}</span>
+        <button class="ibtn" onclick="event.stopPropagation();delFat(${f.id},'${esc(f.nome)}')">${IC.del}</button>
+        ${IC.chev}
+      </div>
+    </div>
+    <div class="tbody">
+      <!-- Data de vencimento editável -->
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px;margin-bottom:12px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span style="font-size:12px;font-weight:600;color:var(--muted);flex:1">Data de vencimento</span>
+        <input class="fi" type="date" id="fvenc${f.id}"
+          value="${f.data_vencimento||''}"
+          style="width:160px;padding:6px 10px;font-size:12px"
+          onchange="updVencimento(${f.id},this.value)">
+      </div>
+
+      <!-- Lançamentos vinculados -->
+      <div id="ftx${f.id}">
+        ${f.transacoes.map(t=>`
+          <div class="irow" id="itx${t.id}">
+            <div class="iicon" style="background:${t.cor}22"><div class="dot" style="background:${t.cor}"></div></div>
+            <div class="iinfo"><div class="idesc">${t.desc}</div><div class="imeta">${t.cat} · ${t.dt}</div></div>
+            <div class="ival">${fmtBRL(t.val)}</div>
+            <button class="ibtn e" onclick="editTxFat(${t.id},'${esc(t.desc)}',${t.val},'${esc(t.cat)}','${t.dt}')">${IC.edit}</button>
+            <button class="ibtn" onclick="delTx(${t.id})">${IC.del}</button>
+          </div>`).join('')||'<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Nenhum lançamento nesta fatura ainda.</p>'}
+      </div>
+
+      <!-- Form novo lançamento na fatura -->
+      <div class="hdiv"></div>
+      <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Adicionar lançamento</div>
+      <div class="frow" style="align-items:flex-end">
+        <div class="fg f1"><label class="flbl">Descrição</label><input class="fi" id="fd${f.id}" placeholder="Ex: iFood, Netflix..."></div>
+        <div class="fg"><label class="flbl">Valor (R$)</label><input class="fi" id="fv${f.id}" type="number" step="0.01" placeholder="0,00" style="width:120px"></div>
+        <div class="fg"><label class="flbl">Categoria</label>
+          <select class="fs" id="fc${f.id}" style="width:150px">${cats.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        <div class="fg"><label class="flbl">Data</label>
+          <input class="fi" id="fdt${f.id}" type="date" value="${defaultData}" style="width:145px"></div>
+        <button class="btn sm" onclick="addTxFat(${f.id})">${IC.plus} Adicionar</button>
+      </div>
+    </div>
+  </div>`
+}
+
+// Transações diretas
+async function addTx(){
+  const err=document.getElementById('tx-e')
+  const desc=document.getElementById('tx-d').value.trim()
+  const valor=parseFloat(document.getElementById('tx-v').value.replace(',','.'))
+  const cat=document.getElementById('tx-c').value
+  const tipo=document.querySelector('input[name="tt"]:checked').value
+  const data=document.getElementById('tx-dt').value
+  const fatura_id=document.getElementById('tx-fat').value || null
+  if(!desc){err.textContent='Preencha a descrição.';return}
+  if(!valor||isNaN(valor)){err.textContent='Valor inválido.';return}
+  err.textContent=''
+  await api('/api/transacoes',{method:'POST',body:{desc,valor,cat,tipo,data,fatura_id:fatura_id?parseInt(fatura_id):null}})
+  toast('Lançamento adicionado!');rLanc()
+}
+
+async function delTx(id){
+  if(!await confirm('Este lançamento será removido permanentemente.','Remover?'))return
+  await api(`/api/transacoes/${id}`,{method:'DELETE'});toast('Removido.','error');rLanc()
+}
+
+// Lançamentos vinculados à fatura
+async function addTxFat(fid){
+  const desc=document.getElementById(`fd${fid}`).value.trim()
+  const valor=parseFloat(document.getElementById(`fv${fid}`).value.replace(',','.'))
+  const cat=document.getElementById(`fc${fid}`).value
+  const data=document.getElementById(`fdt${fid}`).value
+  if(!desc||!valor||isNaN(valor)){toast('Preencha descrição, valor e data.','warning');return}
+  await api('/api/transacoes',{method:'POST',body:{desc,valor,cat,tipo:'despesa',data,fatura_id:fid}})
+  toast('Lançamento adicionado!');rLanc()
+}
+
+async function editTxFat(id,desc,val,cat,dt){
+  const cats=(await api('/api/categorias')).map(c=>c.nome)
+  const{value:f,isConfirmed}=await Swal.fire({title:'Editar lançamento',
+    html:`<div style="text-align:left;display:flex;flex-direction:column;gap:10px">
+      <div><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Descrição</label>
+        <input id="ei-d" class="swal2-input" value="${esc(desc)}" style="margin:4px 0 0;font-family:Inter"></div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Valor (R$)</label>
+          <input id="ei-v" class="swal2-input" type="number" value="${val}" style="margin:4px 0 0"></div>
+        <div style="flex:1"><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Data</label>
+          <input id="ei-dt" class="swal2-input" type="date" value="${dt}" style="margin:4px 0 0"></div>
+      </div>
+      <div><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Categoria</label>
+        <select id="ei-c" class="swal2-input" style="margin:4px 0 0;height:42px">
+          ${cats.map(c=>`<option${c===cat?' selected':''}>${c}</option>`).join('')}
+        </select></div></div>`,
+    showCancelButton:true,confirmButtonText:'Salvar',cancelButtonText:'Cancelar',
+    preConfirm:()=>({desc:document.getElementById('ei-d').value.trim(),valor:parseFloat(document.getElementById('ei-v').value),cat:document.getElementById('ei-c').value,tipo:'despesa',data:document.getElementById('ei-dt').value})
+  })
+  if(!isConfirmed||!f?.desc)return
+  await api(`/api/transacoes/${id}`,{method:'PUT',body:f});toast('Atualizado!');rLanc()
+}
+
+// Faturas
+async function criarFat(cid,nome){
+  await api('/api/faturas',{method:'POST',body:{conta_id:cid,mes_referencia:MES}})
+  toast(`Fatura de ${nome} aberta para ${MES}!`);rLanc()
+}
+
+async function updVencimento(fid,data){
+  await api(`/api/faturas/${fid}`,{method:'PATCH',body:{data_vencimento:data}})
+  toast('Vencimento atualizado!')
+}
+
+async function delFat(fid,nome){
+  if(!await confirm(`A fatura de <b>${nome}</b> e todos os lançamentos vinculados serão removidos.`,'Remover fatura?'))return
+  await api(`/api/faturas/${fid}`,{method:'DELETE'});toast('Removida.','error');rLanc()
+}
+
+// ── RELATÓRIO ─────────────────────────────────────────────────────────────────
+async function rRel(){
+  const d=await api(`/api/relatorio?mes=${MES}`)
+  const tDir=d.cat_dir.reduce((a,c)=>a+c.val,0)||1
+  const tFat=d.cat_fat.reduce((a,c)=>a+c.val,0)||1
+  const pct=d.renda>0?(d.despesas/d.renda*100).toFixed(1)+'%':'N/A'
+  document.getElementById('content').innerHTML=`
+  <div class="card sec" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+    ${[['Período',d.mes,'var(--muted)'],['Receitas',fmtBRL(d.receitas),'var(--success)'],
+       ['Gastos diretos',fmtBRL(d.desp_dir),'var(--danger)'],['Faturas',fmtBRL(d.desp_fat),'var(--warn)'],
+       ['Total despesas',fmtBRL(d.despesas),'var(--danger)'],
+       ['Saldo',fmtBRL(d.saldo),d.saldo>=0?'var(--accent)':'var(--danger)'],['Comprometido',pct,'var(--warn)'],
+    ].map(([t,v,c],i)=>`${i>0?'<div class="vdiv"></div>':''}
+      <div style="text-align:center">
+        <div class="stitle" style="margin-bottom:4px">${t}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${c}">${v}</div>
+      </div>`).join('')}
+    <div style="flex:1"></div>
+    <a class="btn" href="/api/relatorio/excel?mes=${MES}" download>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      Exportar Excel
+    </a>
+  </div>
+  <div class="tabs">
+    <button class="tab${RTAB==='direto'?' active':''}" onclick="switchRTab('direto')">Gastos diretos</button>
+    <button class="tab${RTAB==='fatura'?' active':''}" onclick="switchRTab('fatura')">Faturas e boletos</button>
+  </div>
+  <div id="rb"></div>`
+  renderRTab(d,tDir,tFat)
+}
+
+function switchRTab(t){
+  RTAB=t
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='direto')||(i===1&&t==='fatura')))
+  api(`/api/relatorio?mes=${MES}`).then(d=>renderRTab(d,d.cat_dir.reduce((a,c)=>a+c.val,0)||1,d.cat_fat.reduce((a,c)=>a+c.val,0)||1))
+}
+
+function renderRTab(d,tDir,tFat){
+  const b=document.getElementById('rb');if(!b)return
+  if(RTAB==='direto'){
+    b.innerHTML=`
+    <div class="crow sec">
+      <div class="card" style="flex:1">
+        <div class="stitle">Por categoria — gastos diretos</div>
+        ${d.cat_dir.map(c=>`<div class="bar-row">
+          <div class="bar-lbl">${c.cat}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c.val/tDir*100)}%;background:${c.cor}">
+            <span>${(c.val/tDir*100).toFixed(0)}% · ${fmtBRL(c.val)}</span>
+          </div></div>
+        </div>`).join('')||'<p style="color:var(--muted);font-size:12px">Sem gastos diretos.</p>'}
+      </div>
+      <div class="card" style="width:290px">
+        <div class="stitle">Receitas — ${fmtBRL(d.receitas)}</div>
+        <table class="dt">
+          <thead><tr><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead>
+          <tbody>
+            ${d.txs_receitas.map(r=>`<tr>
+              <td>${r.desc}<div style="font-size:10px;color:var(--muted2)">${r.dt} · ${r.cat}</div></td>
+              <td class="mono cs" style="text-align:right">+${fmtBRL(r.val)}</td>
+            </tr>`).join('')||'<tr><td colspan="2" style="color:var(--muted)">Sem receitas.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card sec">
+      <div class="stitle">Todas as despesas diretas — ${fmtBRL(d.desp_dir)}</div>
+      <table class="dt">
+        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor</th></tr></thead>
+        <tbody>
+          ${d.txs_despesas.map(r=>`<tr>
+            <td class="mono" style="color:var(--muted)">${r.dt}</td><td>${r.desc}</td>
+            <td><div style="display:flex;align-items:center;gap:6px"><div class="dot" style="background:${r.cor}"></div>${r.cat}</div></td>
+            <td class="mono cd" style="text-align:right">&#8722;${fmtBRL(r.val)}</td>
+          </tr>`).join('')||'<tr><td colspan="4" style="color:var(--muted)">Nenhuma despesa direta.</td></tr>'}
+        </tbody>
+      </table>
+    </div>`
+  } else {
+    b.innerHTML=`
+    <div class="crow sec">
+      <div class="card" style="flex:1">
+        <div class="stitle">Categorias das faturas</div>
+        ${d.cat_fat.map(c=>`<div class="bar-row">
+          <div class="bar-lbl">${c.cat}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c.val/tFat*100)}%;background:${c.cor}">
+            <span>${(c.val/tFat*100).toFixed(0)}% · ${fmtBRL(c.val)}</span>
+          </div></div>
+        </div>`).join('')||'<p style="color:var(--muted);font-size:12px">Sem faturas.</p>'}
+      </div>
+      <div class="card" style="width:260px">
+        <div class="stitle">Resumo por conta</div>
+        ${d.faturas.map(f=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <div class="dot" style="background:${f.cor};width:10px;height:10px"></div>
+            <div style="flex:1"><div style="font-size:12px;font-weight:600">${f.nome}</div>
+              <div style="font-size:10px;color:var(--muted)">${f.data_vencimento?'Vence '+f.data_vencimento:''} · ${f.transacoes.length} itens</div></div>
+            <span class="badge b${f.status[0]}">${stLabel(f.status)}</span>
+            <span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtBRL(f.total)}</span>
+          </div>`).join('')||'<p style="color:var(--muted);font-size:12px">Sem faturas.</p>'}
+        ${d.faturas.length?`<div class="hdiv"></div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-size:12px;font-weight:600;color:var(--muted)">Total</span>
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--warn)">${fmtBRL(d.desp_fat)}</span>
+          </div>`:''}
+      </div>
+    </div>
+    ${d.faturas.map(f=>`
+      <div class="card sec">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div class="dot" style="background:${f.cor};width:12px;height:12px"></div>
+          <div style="flex:1">
+            <span style="font-size:14px;font-weight:700">${f.nome}</span>
+            ${f.data_vencimento?`<span style="font-size:11px;color:var(--muted);margin-left:10px">Vence ${f.data_vencimento}</span>`:''}
+          </div>
+          <span class="badge b${f.status[0]}">${stLabel(f.status)}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700">${fmtBRL(f.total)}</span>
+        </div>
+        <table class="dt">
+          <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor</th><th style="text-align:right">%</th></tr></thead>
+          <tbody>
+            ${f.transacoes.map(t=>`<tr>
+              <td class="mono" style="color:var(--muted)">${t.dt}</td><td>${t.desc}</td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="dot" style="background:${t.cor}"></div>${t.cat}</div></td>
+              <td class="mono" style="text-align:right">${fmtBRL(t.val)}</td>
+              <td style="text-align:right;color:var(--muted)">${f.total>0?(t.val/f.total*100).toFixed(0):0}%</td>
+            </tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted)">Sem lançamentos.</td></tr>'}
+          </tbody>
+        </table>
+      </div>`).join('')}`
+  }
+}
+
+// ── CONFIGURAÇÕES ─────────────────────────────────────────────────────────────
+async function rConfig(){
+  const [cats,contas]=await Promise.all([api('/api/categorias'),api('/api/contas')])
+  document.getElementById('content').innerHTML=`
+  <div class="crow sec">
+    <div class="card" style="flex:1">
+      <div class="stitle">Nova categoria</div>
+      <div class="fg" style="margin-bottom:10px"><label class="flbl">Nome</label><input class="fi" id="cn" placeholder="Ex: Streaming"></div>
+      <div class="flbl" style="margin-bottom:6px">Cor</div>${corSel(CORES[0],'cc')}
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn sm" onclick="addCat()">${IC.plus} Adicionar</button></div>
+      <div class="err" id="ce"></div>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="stitle">Nova conta / cartão / boleto</div>
+      <div class="frow" style="margin-bottom:10px">
+        <div class="fg f1"><label class="flbl">Nome</label><input class="fi" id="kn" placeholder="Ex: Nubank"></div>
+        <div class="fg"><label class="flbl">Venc. padrão (dia)</label><input class="fi" id="kv" type="number" min="1" max="31" value="10" style="width:130px"></div>
+        <div class="fg"><label class="flbl">Limite (R$)</label><input class="fi" id="kl" type="number" step="0.01" value="0" style="width:120px"></div>
+      </div>
+      <div class="flbl" style="margin-bottom:6px">Cor</div>${corSel(CORES[2],'kc')}
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn sm" onclick="addConta()">${IC.plus} Adicionar conta</button></div>
+      <div class="err" id="ke"></div>
+    </div>
+  </div>
+  <div class="crow sec" style="align-items:flex-start">
+    <div class="card" style="flex:1">
+      <div class="stitle">Categorias</div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Expanda para gerenciar subcategorias.</p>
+      ${cats.map(c=>`
+        <div class="tile" id="ct${c.id}">
+          <div class="thdr" onclick="toggleTile('ct${c.id}')">
+            <div class="iicon" style="background:${c.cor}22"><div class="dot" style="background:${c.cor};width:10px;height:10px"></div></div>
+            <div class="tinfo"><span style="font-size:13px;font-weight:600">${c.nome}</span>
+              <span style="font-size:10px;color:var(--muted);margin-left:8px;background:var(--card2);border:1px solid var(--border);padding:2px 7px;border-radius:20px">${c.subs.length} sub${c.subs.length!==1?'s':''}</span></div>
+            <div class="trgt">
+              <button class="ibtn e" onclick="event.stopPropagation();editCat(${c.id},'${esc(c.nome)}','${c.cor}')">${IC.edit}</button>
+              <button class="ibtn" onclick="event.stopPropagation();delCat(${c.id},'${esc(c.nome)}')">${IC.del}</button>
+              ${IC.chev}
+            </div>
+          </div>
+          <div class="tbody">
+            <div style="margin-top:10px">
+              ${c.subs.map(s=>`<div class="sitem">
+                <div style="width:3px;height:16px;border-radius:2px;background:${c.cor};flex-shrink:0"></div>
+                <span style="flex:1;font-size:12px">${s.nome}</span>
+                <button class="ibtn e" onclick="editSub(${s.id},'${esc(s.nome)}')">${IC.edit}</button>
+                <button class="ibtn" onclick="delSub(${s.id},'${esc(s.nome)}')">${IC.del}</button>
+              </div>`).join('')}
+            </div>
+            <div class="frow" style="margin-top:8px">
+              <input class="fi" id="sb${c.id}" placeholder="Nova subcategoria" style="flex:1">
+              <button class="btn sm" onclick="addSub(${c.id})">${IC.plus} Adicionar</button>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="card" style="flex:1">
+      <div class="stitle">Contas, cartões e boletos</div>
+      ${contas.map(c=>`
+        <div class="irow">
+          <div class="iicon" style="background:${c.cor}22"><div class="dot" style="background:${c.cor};width:10px;height:10px"></div></div>
+          <div class="iinfo"><div class="idesc">${c.nome}</div><div class="imeta">Vencimento padrão: dia ${c.vencimento} · Limite: ${fmtBRL(c.limite)}</div></div>
+          <button class="ibtn e" onclick="editConta(${c.id},'${esc(c.nome)}',${c.vencimento},${c.limite},'${c.cor}')">${IC.edit}</button>
+          <button class="ibtn" onclick="delConta(${c.id},'${esc(c.nome)}')">${IC.del}</button>
+        </div>`).join('')||'<p style="color:var(--muted);font-size:12px">Nenhuma conta.</p>'}
+    </div>
+  </div>`
+}
+
+// Config CRUD
+async function addCat(){
+  const nome=document.getElementById('cn').value.trim(),cor=getC('cc'),err=document.getElementById('ce')
+  if(!nome){err.textContent='Nome obrigatório';return}
+  try{await api('/api/categorias',{method:'POST',body:{nome,cor}});toast('Categoria adicionada!');document.getElementById('cn').value='';rConfig()}
+  catch(e){err.textContent=e.message}
+}
+async function editCat(id,nome,cor){
+  const{value:f,isConfirmed}=await Swal.fire({title:'Editar categoria',
+    html:`<div style="text-align:left"><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Nome</label>
+      <input id="sn" class="swal2-input" value="${nome}" style="margin:4px 0 14px;font-family:Inter">
+      <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Cor</label>${corSel(cor,'sc')}</div>`,
+    showCancelButton:true,confirmButtonText:'Salvar',cancelButtonText:'Cancelar',
+    preConfirm:()=>({nome:document.getElementById('sn').value.trim(),cor:getC('sc')})
+  })
+  if(!isConfirmed||!f?.nome)return
+  try{await api(`/api/categorias/${id}`,{method:'PUT',body:f});toast('Atualizada!');rConfig()}catch(e){toast(e.message,'error')}
+}
+async function delCat(id,nome){
+  if(!await confirm(`Remover <b>${nome}</b> e subcategorias?`))return
+  await api(`/api/categorias/${id}`,{method:'DELETE'});toast('Removida.','error');rConfig()
+}
+async function addSub(cid){
+  const nome=document.getElementById(`sb${cid}`).value.trim();if(!nome)return
+  try{await api('/api/subcategorias',{method:'POST',body:{cat_id:cid,nome}});toast('Subcategoria adicionada!');rConfig()}catch(e){toast(e.message,'error')}
+}
+async function editSub(id,nome){
+  const{value,isConfirmed}=await Swal.fire({title:'Editar subcategoria',input:'text',inputValue:nome,inputLabel:'Nome',showCancelButton:true,confirmButtonText:'Salvar',cancelButtonText:'Cancelar'})
+  if(!isConfirmed||!value?.trim())return
+  await api(`/api/subcategorias/${id}`,{method:'PUT',body:{nome:value.trim()}});toast('Atualizada!');rConfig()
+}
+async function delSub(id,nome){
+  if(!await confirm(`Remover subcategoria <b>${nome}</b>?`))return
+  await api(`/api/subcategorias/${id}`,{method:'DELETE'});toast('Removida.','error');rConfig()
+}
+async function addConta(){
+  const nome=document.getElementById('kn').value.trim(),venc=parseInt(document.getElementById('kv').value)
+  const limite=parseFloat(document.getElementById('kl').value.replace(',','.')) || 0,cor=getC('kc'),err=document.getElementById('ke')
+  if(!nome){err.textContent='Nome obrigatório';return}
+  if(!venc||venc<1||venc>31){err.textContent='Dia inválido (1-31)';return}
+  try{await api('/api/contas',{method:'POST',body:{nome,vencimento:venc,limite,cor}});toast('Conta adicionada!');document.getElementById('kn').value='';rConfig()}catch(e){err.textContent=e.message}
+}
+async function editConta(id,nome,venc,limite,cor){
+  const{value:f,isConfirmed}=await Swal.fire({title:'Editar conta',
+    html:`<div style="text-align:left;display:flex;flex-direction:column;gap:10px">
+      <div><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Nome</label>
+        <input id="en" class="swal2-input" value="${esc(nome)}" style="margin:4px 0 0;font-family:Inter"></div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Venc. padrão (dia)</label>
+          <input id="ev" class="swal2-input" type="number" value="${venc}" style="margin:4px 0 0"></div>
+        <div style="flex:1"><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Limite (R$)</label>
+          <input id="el" class="swal2-input" type="number" value="${limite}" style="margin:4px 0 0"></div>
+      </div>
+      <div><label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase">Cor</label>${corSel(cor,'ec')}</div></div>`,
+    showCancelButton:true,confirmButtonText:'Salvar',cancelButtonText:'Cancelar',
+    preConfirm:()=>({nome:document.getElementById('en').value.trim(),vencimento:parseInt(document.getElementById('ev').value),limite:parseFloat(document.getElementById('el').value)||0,cor:getC('ec')})
+  })
+  if(!isConfirmed||!f?.nome)return
+  try{await api(`/api/contas/${id}`,{method:'PUT',body:f});toast('Conta atualizada!');rConfig()}catch(e){toast(e.message,'error')}
+}
+async function delConta(id,nome){
+  if(!await confirm(`Remover conta <b>${nome}</b>? Faturas associadas também serão removidas.`))return
+  await api(`/api/contas/${id}`,{method:'DELETE'});toast('Removida.','error');rConfig()
+}
+
+init()
+</script>
+</body>
+</html>

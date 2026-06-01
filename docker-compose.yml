@@ -1,0 +1,35 @@
+services:
+
+  backend:
+    build: ./backend
+    container_name: bbmg-backend
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app
+      - bbmg-data:/app/data
+    expose:
+      - "8000"
+    command: flask --app app run --host=0.0.0.0 --port=8000 --debug
+    environment:
+      FLASK_ENV: development
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    container_name: bbmg-frontend
+    restart: unless-stopped
+    ports:
+      - "4000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  bbmg-data:
+    driver: local
